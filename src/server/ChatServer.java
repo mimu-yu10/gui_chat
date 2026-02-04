@@ -16,11 +16,13 @@ public class ChatServer {
     private List<ClientHandler> clients;
     private MessageRepository repository;
 
+    // コンストラクタ
     public ChatServer() {
         clients = new ArrayList<>();
         repository = new MessageRepository();
     }
 
+    // サーバー起動
     public void start() {
         repository.connect();
 
@@ -29,11 +31,13 @@ public class ChatServer {
             System.out.println("サーバ起動: ポート " + PORT + " で待機中");
 
             while (true) {
+                // ここでクライアントを受付（ブロッキング処理）
                 Socket socket = serverSocket.accept();
                 System.out.println("クライアント接続");
 
                 ClientHandler handler = new ClientHandler(socket, this);
                 clients.add(handler);
+                // クライアントごとにスレッドを生成
                 new Thread(handler).start();
             }
         } catch (IOException e) {
@@ -43,6 +47,7 @@ public class ChatServer {
         }
     }
 
+    // クライアントのスレッドから呼び出されて、全体のクライアントへ送信
     public synchronized void broadcast(String message) {
         for (ClientHandler client : clients) {
             client.sendMessage(message);
@@ -54,6 +59,7 @@ public class ChatServer {
     }
 
     public void saveMessage(String username, String body) {
+        // リポジトリの保存メソッドを呼び出し
         repository.save(username, body);
     }
 }

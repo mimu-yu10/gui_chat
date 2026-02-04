@@ -1,9 +1,6 @@
 package server.model;
 
 import java.sql.*;
-import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
 public class MessageRepository {
     private final String url;
@@ -11,6 +8,7 @@ public class MessageRepository {
     private final String password;
     private Connection connection;
 
+    // コンストラクタ
     public MessageRepository() {
         String host = getEnvOrDefault("DB_HOST", "localhost");
         String port = getEnvOrDefault("DB_PORT", "3306");
@@ -20,11 +18,13 @@ public class MessageRepository {
         this.password = getEnvOrDefault("DB_PASSWORD", "password");
     }
 
+    // 環境変数から読み込むかデフォルトの値を返すヘルパ関数
     private String getEnvOrDefault(String key, String defaultValue) {
         String value = System.getenv(key);
         return (value != null) ? value : defaultValue;
     }
 
+    //DB接続
     public void connect() {
         try {
             connection = DriverManager.getConnection(url, user, password);
@@ -34,21 +34,26 @@ public class MessageRepository {
         }
     }
 
+    // メッセージの永続化
     public void save(String username, String body) {
         if (connection == null) {
             return;
         }
 
+        // 最低限のデータベース設計しかしていないので、そのままInsertする
+        // クエリの中の文字列は？で実行してそのプレースホルダに値を入れて実行することで、SQLインジェクションの対策をしている。
         String sql = "INSERT INTO messages (username, body) VALUES (?, ?)";
         try (PreparedStatement stmt = connection.prepareStatement(sql)) {
             stmt.setString(1, username);
             stmt.setString(2, body);
+            // クエリ実行
             stmt.executeUpdate();
         } catch (SQLException e) {
             System.err.println("メッセージ保存失敗: " + e.getMessage());
         }
     }
 
+    // DB切断
     public void close() {
         if (connection != null) {
             try {

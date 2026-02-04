@@ -5,6 +5,7 @@ import server.ChatServer;
 import java.io.*;
 import java.net.Socket;
 
+// runnableを実装することでスレッドとして動作するように実装している。
 public class ClientHandler implements Runnable {
     private Socket socket;
     private ChatServer server;
@@ -17,17 +18,21 @@ public class ClientHandler implements Runnable {
         this.server = server;
     }
 
+    // 実際のスレッドの動作を実装
     @Override
     public void run() {
         try {
+            // 入出力ストリームを初期化
             writer = new PrintWriter(socket.getOutputStream(), true);
             reader = new BufferedReader(new InputStreamReader(socket.getInputStream()));
 
+            // 参加処理（prefixがついているかどうかで参加処理か、送信処理か判断している）
             // 最初の行: "JOIN:ユーザー名"
             String joinMessage = reader.readLine();
             if (joinMessage != null && joinMessage.startsWith("JOIN:")) {
                 username = joinMessage.split(":")[1];
                 System.out.println(username + " が参加");
+                // 最初の入室メッセージを全体に配信
                 server.broadcast("SYSTEM:" + username + " が参加しました");
             }
 
@@ -35,6 +40,7 @@ public class ClientHandler implements Runnable {
             String line;
             while ((line = reader.readLine()) != null) {
                 System.out.println("受信: " + line);
+                // 各クライアントのスレッドから、全体送信を呼び出す
                 server.broadcast(line);
 
                 // DB保存 (username:body 形式からbodyを抽出)

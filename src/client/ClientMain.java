@@ -2,6 +2,7 @@ package client;
 
 import javax.swing.*;
 
+// クライアントアプリケーションのエントリーポイント
 public class ClientMain {
     public static void main(String[] args) {
         // ユーザー名: 引数があればそれを使用、なければダイアログで入力

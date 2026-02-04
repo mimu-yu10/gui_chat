@@ -33,7 +33,7 @@ public class ChatFrame extends JFrame {
         inputPanel.add(sendButton, BorderLayout.EAST);
         add(inputPanel, BorderLayout.SOUTH);
 
-        // イベント設定
+        // 送信イベント
         sendButton.addActionListener(e -> sendMessage());
         inputField.addActionListener(e -> sendMessage());
 
